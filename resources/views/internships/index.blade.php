@@ -47,12 +47,12 @@
 
     <form class="card opportunity-search" method="GET" action="{{ route('internships.index') }}" role="search">
         <h2>Search and filter opportunities</h2>
-        <p>Enter an organisation name to find its open Kampala internships. Results update when you search.</p>
+        <p>Choose an organisation to find its open Kampala internships. Directory entries appear here even if they have not posted a listing yet.</p>
         <div class="opportunity-filter-grid">
             <div class="field search-field"><label for="internship-search">Role or keyword</label><input class="input" type="search" id="internship-search" name="q" value="{{ $filters['q'] }}" placeholder="e.g. design, engineering"></div>
             <div class="field"><label for="field-filter">Field of study</label><input class="input" id="field-filter" name="field" value="{{ $filters['field'] }}" placeholder="e.g. Technology"></div>
             <div class="field"><label for="location-filter">Location</label><input class="input" id="location-filter" name="location" value="{{ $filters['location'] }}" placeholder="e.g. Kampala"></div>
-            <div class="field"><label for="organization-filter">Organisation</label><input class="input" id="organization-filter" name="organization" value="{{ $filters['organization'] }}" placeholder="Type an organisation name" autocomplete="off"></div>
+            <div class="field"><label for="organization-filter">Organisation</label><select class="input" id="organization-filter" name="organization"><option value="">All organisations</option>@foreach($organisations as $organisation)<option value="{{ $organisation }}" @selected($filters['organization'] === $organisation)>{{ $organisation }}</option>@endforeach</select></div>
             <div class="field"><label for="duration-filter">Duration (weeks)</label><input class="input" id="duration-filter" name="duration_weeks" type="number" min="1" max="52" value="{{ $filters['duration_weeks'] }}" placeholder="Any duration"></div>
         </div>
         <div class="opportunity-filter-actions"><button class="button" type="submit">Search internships</button>@if($hasFilters)<a class="button light" href="{{ route('internships.index') }}">Clear filters</a>@endif</div>

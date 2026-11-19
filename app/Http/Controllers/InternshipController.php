@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Internship;
 use App\Models\InternshipApplication;
+use App\Models\OrganisationDirectory;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,7 +79,24 @@ class InternshipController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('internships.index', compact('internships', 'filters', 'hasFilters'));
+        $listingOrganisations = User::query()
+            ->where('role', User::ROLE_ORGANISATION)
+            ->whereHas('internships', function (Builder $query): void {
+                $query->open()
+                    ->where('location', 'like', '%'.config('internlink.city').'%');
+            })
+            ->orderBy('name')
+            ->pluck('name');
+
+        $organisations = OrganisationDirectory::query()
+            ->orderBy('name')
+            ->pluck('name')
+            ->merge($listingOrganisations)
+            ->unique()
+            ->sort()
+            ->values();
+
+        return view('internships.index', compact('internships', 'filters', 'hasFilters', 'organisations'));
     }
 
     public function show(Internship $internship): View

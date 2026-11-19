@@ -411,7 +411,7 @@ test('students can search and filter open Kampala opportunities by organisation,
     ]);
     Internship::create([
         'organisation_id' => $otherOrganisation->id,
-        'title' => 'Junior Data Analyst',
+        'title' => 'Other Kampala Data Analyst',
         'field' => 'Data Science',
         'description' => 'Analyse business data and prepare reports for Kampala teams.',
         'location' => 'Kampala',
@@ -425,24 +425,34 @@ test('students can search and filter open Kampala opportunities by organisation,
         'q' => 'Analyst',
         'field' => 'Data',
         'location' => 'Central',
-        'organization' => 'Northstar',
+        'organization' => 'Northstar Digital',
         'duration_weeks' => 12,
     ]))->assertOk()
         ->assertSee('Junior Data Analyst')
         ->assertSee('Northstar Digital')
-        ->assertSee('value="Northstar"', false)
-        ->assertDontSee('Other Kampala Employer');
+        ->assertSee('value="Northstar Digital" selected', false)
+        ->assertDontSee('Other Kampala Data Analyst');
 
     $this->get(route('internships.index'))
         ->assertOk()
         ->assertSee('id="organization-filter"', false)
         ->assertSee('name="organization"', false)
-        ->assertDontSee('<select id="organization-filter"', false);
+        ->assertSee('<select class="input" id="organization-filter" name="organization">', false)
+        ->assertSee('value="Northstar Digital"', false)
+        ->assertSee('value="Other Kampala Employer"', false)
+        ->assertSee('value="Bank of Uganda"', false)
+        ->assertSee('Uganda Revenue Authority', false)
+        ->assertSee('Uganda Communications Commission', false);
+
+    $this->get(route('internships.index', ['organization' => 'Bank of Uganda']))
+        ->assertOk()
+        ->assertSee('No matching internships found')
+        ->assertDontSee('Junior Data Analyst');
 
     $this->get(route('internships.index', ['organization' => 'Other Kampala']))
         ->assertOk()
-        ->assertSee('Other Kampala Employer')
-        ->assertDontSee('Northstar Digital');
+        ->assertSee('Other Kampala Data Analyst')
+        ->assertDontSee('Junior Data Analyst');
 });
 
 test('public internship search excludes expired, unpublished and filled opportunities', function () {
