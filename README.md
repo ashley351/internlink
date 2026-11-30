@@ -82,3 +82,12 @@ To test approvals locally, create the initial administrator, register an organis
 ### Current implementation boundary
 
 The account approval and organisation profile fields are added by a forward-only data-preserving migration. Existing approved accounts retain access; existing unapproved lecturer and organisation accounts migrate to Pending and need administrator review. Set `INTERNLINK_COORDINATOR_EMAIL` in the deployment environment to show a configured university coordinator contact on the lecturer support page.
+
+### Latest changes
+
+- Light / dark theme toggle in the top navigation (remembers the choice in the browser).
+- Admin dashboard: new **Platform report**, merged pending registrations table, and **Save / Reject / Delete** on listings (Approve / Reject / Delete on registrations).
+- CRUD additions: admins create, edit and delete accounts, delete listings, remove supervisor assignments and delete unused institutions; organisations delete listings with no applications; students withdraw applications, delete unapproved logbook entries and cancel pending visit requests.
+- Year of study is limited to 1–4 (form and server validation).
+- Form posts are now relative URLs and proxy headers are trusted, which prevents the browser's "information you're about to submit is not secure – Send anyway" warning.
+- Removed unused files (Campus Service Portal `.html` pages, stub dashboards, default welcome page, stale compiled views).

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Institution;
 use App\Models\Internship;
+use App\Models\InternshipApplication;
 use App\Models\LogbookEntry;
 use App\Models\PlacementMessage;
 use App\Models\VisitRequest;
@@ -68,7 +69,7 @@ class StudentController extends Controller
             'campus' => ['required', 'string', 'max:120'],
             'faculty' => ['required', 'string', 'max:160'],
             'course' => ['required', 'string', 'max:120'],
-            'year_of_study' => ['required', 'integer', 'min:1', 'max:12'],
+            'year_of_study' => ['required', 'integer', 'between:1,4'],
             'student_registration_number' => [
                 'required',
                 'string',
@@ -228,5 +229,44 @@ class StudentController extends Controller
         ]);
 
         return back()->with('status', 'Visit request sent to your supervisor.');
+    }
+
+    public function withdrawApplication(Request $request, InternshipApplication $application): RedirectResponse
+    {
+        abort_unless($application->student_id === $request->user()->id, 403);
+
+        if (! in_array($application->status, ['submitted', 'shortlisted', 'interview'], true)) {
+            return back()->withErrors(['application' => 'Only applications that are still under review can be withdrawn.']);
+        }
+
+        $application->update(['status' => 'withdrawn', 'interview_at' => null]);
+
+        return back()->with('status', 'Your application was withdrawn.');
+    }
+
+    public function deleteLogbook(Request $request, LogbookEntry $entry): RedirectResponse
+    {
+        abort_unless($entry->student_id === $request->user()->id, 403);
+
+        if ($entry->status === 'approved') {
+            return back()->withErrors(['logbook' => 'Approved logbook entries cannot be deleted.']);
+        }
+
+        $entry->delete();
+
+        return back()->with('status', 'Logbook entry deleted.');
+    }
+
+    public function cancelVisit(Request $request, VisitRequest $visit): RedirectResponse
+    {
+        abort_unless($visit->student_id === $request->user()->id, 403);
+
+        if ($visit->status !== 'pending') {
+            return back()->withErrors(['visit' => 'Only visit requests that are still pending can be cancelled.']);
+        }
+
+        $visit->delete();
+
+        return back()->with('status', 'Visit request cancelled.');
     }
 }

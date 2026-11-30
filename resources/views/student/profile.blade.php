@@ -5,10 +5,10 @@
     .student-profile{max-width:900px;margin:34px auto 64px}
     .profile-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
     .profile-heading h1{margin:7px 0;font-size:clamp(28px,5vw,36px)}
-    .profile-progress{width:min(270px,100%);padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    .profile-progress{width:min(270px,100%);padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
     .profile-progress .row{margin-bottom:10px}
-    .profile-progress-bar{display:block;width:100%;height:8px;overflow:hidden;border:0;border-radius:20px;background:#e8efed;accent-color:var(--green)}
-    .profile-progress-bar::-webkit-progress-bar{border-radius:20px;background:#e8efed}
+    .profile-progress-bar{display:block;width:100%;height:8px;overflow:hidden;border:0;border-radius:20px;background:var(--track);accent-color:var(--green)}
+    .profile-progress-bar::-webkit-progress-bar{border-radius:20px;background:var(--track)}
     .profile-progress-bar::-webkit-progress-value{border-radius:20px;background:var(--green)}
     .profile-section{margin-top:20px;padding:clamp(20px,4vw,30px)}
     .profile-section h2{margin:0 0 6px;font-size:20px}
@@ -19,7 +19,7 @@
     .profile-errors{margin-bottom:18px}
     .profile-errors ul{margin:8px 0 0;padding-left:20px}
     .profile-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
-    .document-note{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:#f8faf9}
+    .document-note{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
     .document-note p{margin:0;color:var(--muted);font-size:14px}
     @media(max-width:680px){.student-profile{margin:22px auto 45px}.profile-heading{align-items:flex-start;flex-direction:column}.profile-fields{grid-template-columns:1fr}}
 </style>
@@ -35,7 +35,7 @@
     </div>
     @if(session('status'))<div class="notice" role="status">{{ session('status') }}</div>@endif
     @if($errors->any())<div class="notice profile-errors" role="alert"><b>Please check the information below.</b><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-    <form method="POST" action="{{ route('student.profile.update') }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route('student.profile.update', [], false) }}" enctype="multipart/form-data">
         @csrf
         @method('PATCH')
         <section class="card profile-section">

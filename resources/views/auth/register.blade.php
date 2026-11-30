@@ -12,7 +12,7 @@
     .registration-fields .field{min-width:0}
     .registration-fields .field.full-width{grid-column:1/-1}
     .registration-card [hidden]{display:none!important}
-    .registration-error{display:block;margin-top:5px;color:#b42318}
+    .registration-error{display:block;margin-top:5px;color:var(--danger)}
     @media(max-width:600px){.registration-card{margin:20px auto 42px}.registration-fields{grid-template-columns:1fr}}
 </style>
 @endpush
@@ -26,7 +26,7 @@
         @if($errors->any())
             <div class="notice" style="margin-top:16px">Please check the information below and try again.</div>
         @endif
-        <form method="POST" action="{{ route('register.store') }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('register.store', [], false) }}" enctype="multipart/form-data">
             @csrf
             <div class="field">
                 <label for="role">I am joining as</label>

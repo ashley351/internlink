@@ -11,6 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind a tunnel, load balancer or hosting proxy the app must read X-Forwarded-Proto,
+        // otherwise it builds http:// form URLs on an https:// page and the browser shows
+        // "The information you're about to submit is not secure ... Send anyway".
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
+
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
         ]);

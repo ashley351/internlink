@@ -16,7 +16,7 @@
     .institution-admin .institution-row .input{font-size:13px;padding:9px}
     .institution-admin .status-actions{display:flex;justify-content:flex-end;margin-top:8px}
     .institution-admin .state-tag{display:inline-flex;padding:5px 9px;border-radius:20px;background:var(--mint);color:var(--green);font-size:11px;font-weight:700}
-    .institution-admin .state-tag.inactive{background:#f1f3f4;color:#667988}
+    .institution-admin .state-tag.inactive{background:var(--surface-2);color:var(--muted)}
     @media(max-width:850px){.institution-admin .institution-row form.edit-institution{grid-template-columns:repeat(2,minmax(0,1fr))}.institution-admin .institution-row .save-field{grid-column:1/-1}}
     @media(max-width:600px){.institution-admin{margin:22px auto 45px}.institution-admin .admin-form-grid,.institution-admin .institution-row{grid-template-columns:1fr}.institution-admin .field.full{grid-column:auto}.institution-admin .institution-row form.edit-institution{grid-template-columns:1fr}.institution-admin .institution-row .save-field{grid-column:auto}.institution-admin .status-actions{justify-content:flex-start}}
 </style>
@@ -29,7 +29,7 @@
     @if($errors->any())<div class="notice" role="alert"><b>Please check the institution details.</b><ul style="margin:8px 0 0;padding-left:20px">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     <section class="card">
         <span class="eyebrow">Add institution</span><h2 style="margin:8px 0">New Kampala selection</h2>
-        <form method="POST" action="{{ route('admin.institutions.store') }}" class="admin-form-grid">
+        <form method="POST" action="{{ route('admin.institutions.store', [], false) }}" class="admin-form-grid">
             @csrf
             <div class="field"><label for="new-name">Official institution or campus name</label><input class="input" id="new-name" name="name" value="{{ old('name') }}" required maxlength="180"></div>
             <div class="field"><label for="new-status">NCHE recognition / accreditation status</label><input class="input" id="new-status" name="accreditation_status" value="{{ old('accreditation_status') }}" required maxlength="180"></div>
@@ -46,9 +46,9 @@
                     <span class="state-tag {{ $institution->is_active ? '' : 'inactive' }}">{{ $institution->is_active ? 'Active in student list' : 'Inactive' }}</span>
                     <p>{{ $institution->accreditation_status }} · {{ $institution->district }} District</p>
                     <p><a href="{{ $institution->source_url }}" target="_blank" rel="noopener noreferrer">Verify source ↗</a></p>
-                    <div class="status-actions"><form method="POST" action="{{ route('admin.institutions.status', $institution) }}">@csrf @method('PATCH')<button class="button light small" type="submit">{{ $institution->is_active ? 'Deactivate' : 'Activate' }}</button></form></div>
+                    <div class="status-actions"><form method="POST" action="{{ route('admin.institutions.status', $institution, false) }}">@csrf @method('PATCH')<button class="button light small" type="submit">{{ $institution->is_active ? 'Deactivate' : 'Activate' }}</button></form><form method="POST" action="{{ route('admin.institutions.destroy', $institution, false) }}" style="margin-left:8px" onsubmit="return confirm('Delete this institution? This cannot be undone.')">@csrf @method('DELETE')<button class="button outline-danger small" type="submit">Delete</button></form></div>
                 </div>
-                <form method="POST" action="{{ route('admin.institutions.update', $institution) }}" class="edit-institution">
+                <form method="POST" action="{{ route('admin.institutions.update', $institution, false) }}" class="edit-institution">
                     @csrf @method('PATCH')
                     <div class="field"><label for="name-{{ $institution->id }}">Name</label><input class="input" id="name-{{ $institution->id }}" name="name" value="{{ $institution->name }}" required maxlength="180"></div>
                     <div class="field"><label for="status-{{ $institution->id }}">NCHE status</label><input class="input" id="status-{{ $institution->id }}" name="accreditation_status" value="{{ $institution->accreditation_status }}" required maxlength="180"></div>

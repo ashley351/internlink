@@ -4,7 +4,7 @@
 <style>
 	.home-page{overflow:hidden}
 	.home-page .wrap{max-width:1180px}
-	.home-page .home-hero{position:relative;padding:88px 0 84px;background:radial-gradient(ellipse at 82% 12%,rgba(230,173,88,.18),transparent 30%),linear-gradient(135deg,#edf7f2 0%,#f8faf8 58%,#fdf8ef 100%)}
+	.home-page .home-hero{position:relative;padding:88px 0 84px;background:radial-gradient(ellipse at 82% 12%,rgba(230,173,88,.18),transparent 30%),linear-gradient(135deg,var(--hero-a) 0%,var(--hero-b) 58%,var(--hero-c) 100%)}
 	.home-page .hero-grid{grid-template-columns:1.04fr .96fr;gap:64px}
 	.home-page .hero-copy{max-width:590px}
 	.home-page .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
@@ -33,9 +33,9 @@
 	.home-page .section-head{max-width:690px;margin:0 auto 36px;text-align:center}
 	.home-page .section-head h2,.home-page .benefit-intro h2{margin:12px 0;font-size:clamp(30px,3.8vw,43px);line-height:1.18}
 	.home-page .section-head p{margin:0;color:var(--muted);font-size:16px;line-height:1.7}
-	.home-page .how-section{background:#fff}
+	.home-page .how-section{background:var(--surface)}
 	.home-page .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-	.home-page .step-card,.home-page .benefit-card{height:100%;padding:27px;border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 8px 26px rgba(16,45,58,.035)}
+	.home-page .step-card,.home-page .benefit-card{height:100%;padding:27px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 8px 26px rgba(16,45,58,.035)}
 	.home-page .step-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:23px}
 	.home-page .step-number{font:800 13px Manrope;color:var(--green);letter-spacing:.08em}
 	.home-page .step-symbol{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:var(--mint);color:var(--green);font-size:19px;font-weight:800}
@@ -43,7 +43,7 @@
 	.home-page .step-card p,.home-page .benefit-card p{margin:0;color:var(--muted);line-height:1.75}
 	.home-page .benefits-section{background:var(--paper)}
 	.home-page .benefit-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-	.home-page .benefit-card{padding:29px;background:#fff}
+	.home-page .benefit-card{padding:29px;background:var(--surface)}
 	.home-page .benefit-photo{height:142px;margin:-29px -29px 23px;border-radius:17px 17px 0 0;background:linear-gradient(135deg,rgba(16,45,58,.2),rgba(22,123,98,.16)),url('/assets/img/pexels-rdne-7683694.jpg') center 42%/cover}
 	.home-page .benefit-photo.student-photo{background-image:linear-gradient(135deg,rgba(16,45,58,.16),rgba(22,123,98,.12)),url('/assets/img/pexels-rdne-7683694.jpg')}
 	.home-page .benefit-photo.employer-photo{background-image:linear-gradient(135deg,rgba(16,45,58,.2),rgba(22,123,98,.14)),url('/assets/img/pexels-fauxels-3183152.jpg')}
@@ -51,7 +51,7 @@
 	.home-page .benefit-card ul{display:grid;gap:11px;padding:17px 0 0;margin:17px 0 0;border-top:1px solid var(--line);list-style:none}
 	.home-page .benefit-card li{display:flex;gap:9px;color:var(--muted);font-size:14px;line-height:1.5}
 	.home-page .benefit-card li:before{content:"✓";color:var(--green);font-weight:800}
-	.home-page .opportunities{background:#fff}
+	.home-page .opportunities{background:var(--surface)}
 	.home-page .opportunities .section-head{text-align:left;margin-left:0}
 	.home-page .opportunities .section-head h2{margin-top:8px}
 	.home-page .internship{min-height:210px}

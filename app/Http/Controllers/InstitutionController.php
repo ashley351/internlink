@@ -43,6 +43,21 @@ class InstitutionController extends Controller
         );
     }
 
+    public function destroy(Institution $institution): RedirectResponse
+    {
+        $profileCount = $institution->studentProfiles()->count();
+
+        if ($profileCount > 0) {
+            return redirect()->route('admin.institutions.index')->withErrors([
+                'institution' => $institution->name.' is used by '.$profileCount.' student '.\Illuminate\Support\Str::plural('profile', $profileCount).'. Deactivate it instead of deleting it.',
+            ]);
+        }
+
+        $institution->delete();
+
+        return redirect()->route('admin.institutions.index')->with('status', 'Institution deleted.');
+    }
+
     /**
      * @return array{name: string, accreditation_status: string, source_url: string}
      */
