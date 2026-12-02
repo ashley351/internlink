@@ -80,6 +80,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:student')->name('student.logbooks.store');
     Route::post('/student/messages', [StudentController::class, 'sendMessage'])
         ->middleware('role:student')->name('student.messages.store');
+    Route::post('/student/introductory-letters', [StudentController::class, 'requestIntroductoryLetter'])
+        ->middleware('role:student')->name('student.introductory-letters.store');
     Route::post('/student/visits', [StudentController::class, 'requestVisit'])
         ->middleware('role:student')->name('student.visits.store');
 

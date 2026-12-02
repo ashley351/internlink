@@ -30,27 +30,31 @@
                     <span class="tag">Ready</span>
                 </div>
                 <p class="muted" style="margin:12px 0 18px">Ask the university office to support your internship application with an official letter.</p>
-                <form method="POST" action="#">
+                @if($assignment)
+                <form method="POST" action="{{ route('student.introductory-letters.store') }}">
                     @csrf
                     <div class="field">
                         <label for="letter-purpose">Purpose</label>
                         <select class="input" id="letter-purpose" name="letter_purpose">
-                            <option>Internship placement</option>
-                            <option>Industrial attachment</option>
-                            <option>Field attachment</option>
-                            <option>Research placement</option>
+                            <option @selected(old('letter_purpose', 'Internship placement') === 'Internship placement')>Internship placement</option>
+                            <option @selected(old('letter_purpose') === 'Industrial attachment')>Industrial attachment</option>
+                            <option @selected(old('letter_purpose') === 'Field attachment')>Field attachment</option>
+                            <option @selected(old('letter_purpose') === 'Research placement')>Research placement</option>
                         </select>
                     </div>
                     <div class="field">
                         <label for="organisation-name">Organisation / host</label>
-                        <input class="input" id="organisation-name" name="organisation_name" value="BrightLabs Uganda" maxlength="180">
+                        <input class="input" id="organisation-name" name="organisation_name" value="{{ old('organisation_name') }}" maxlength="180" required>
                     </div>
                     <div class="field">
                         <label for="letter-notes">Additional details</label>
-                        <textarea class="input" id="letter-notes" name="letter_notes" rows="3" placeholder="Mention the placement dates, host details and any urgency."></textarea>
+                        <textarea class="input" id="letter-notes" name="letter_notes" rows="3" maxlength="2000" placeholder="Mention the placement dates, host details and any urgency.">{{ old('letter_notes') }}</textarea>
                     </div>
                     <button class="button" type="submit">Request letter</button>
                 </form>
+                @else
+                    <p class="muted">A supervisor must be assigned before requesting an introductory letter.</p>
+                @endif
             </article>
 
             <article class="card">

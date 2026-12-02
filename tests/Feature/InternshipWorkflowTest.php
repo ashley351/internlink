@@ -3,6 +3,8 @@
 use App\Models\Internship;
 use App\Models\InternshipApplication;
 use App\Models\LogbookEntry;
+use App\Models\PlacementMessage;
+use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VisitRequest;
 use Illuminate\Database\Schema\Blueprint;
@@ -11,6 +13,32 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
+
+test('students can request an introductory letter from their assigned supervisor', function () {
+    $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+    $supervisor = User::factory()->create(['role' => User::ROLE_SUPERVISOR]);
+    SupervisorAssignment::create([
+        'student_id' => $student->id,
+        'supervisor_id' => $supervisor->id,
+    ]);
+
+    $this->actingAs($student)
+        ->from(route('dashboard.supervision'))
+        ->post(route('student.introductory-letters.store'), [
+            'letter_purpose' => 'Internship placement',
+            'organisation_name' => 'Northstar Digital',
+            'letter_notes' => 'Placement begins next month.',
+        ])
+        ->assertRedirect(route('dashboard.supervision'))
+        ->assertSessionHas('status', 'Your introductory letter request was sent to your supervisor.');
+
+    $message = PlacementMessage::query()->firstOrFail();
+    expect($message->student_id)->toBe($student->id)
+        ->and($message->supervisor_id)->toBe($supervisor->id)
+        ->and($message->sender_id)->toBe($student->id)
+        ->and($message->body)->toContain('Northstar Digital')
+        ->and($message->body)->toContain('Placement begins next month.');
+});
 
 test('kampala placement moves through application, supervision and logbook review', function () {
     Storage::fake('local');

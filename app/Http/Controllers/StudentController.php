@@ -212,6 +212,35 @@ class StudentController extends Controller
         return back()->with('status', 'Message sent to your supervisor.');
     }
 
+    public function requestIntroductoryLetter(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'letter_purpose' => ['required', 'string', 'in:Internship placement,Industrial attachment,Field attachment,Research placement'],
+            'organisation_name' => ['required', 'string', 'max:180'],
+            'letter_notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $assignment = $request->user()->supervisorAssignment()->first();
+        abort_unless($assignment !== null, 422, 'A supervisor must be assigned before requesting an introductory letter.');
+
+        $body = "Introductory letter request\n"
+            ."Purpose: {$validated['letter_purpose']}\n"
+            ."Organisation / host: {$validated['organisation_name']}";
+
+        if (filled($validated['letter_notes'] ?? null)) {
+            $body .= "\nAdditional details: {$validated['letter_notes']}";
+        }
+
+        PlacementMessage::create([
+            'student_id' => $request->user()->id,
+            'supervisor_id' => $assignment->supervisor_id,
+            'sender_id' => $request->user()->id,
+            'body' => $body,
+        ]);
+
+        return back()->with('status', 'Your introductory letter request was sent to your supervisor.');
+    }
+
     public function requestVisit(Request $request): RedirectResponse
     {
         $validated = $request->validate([
