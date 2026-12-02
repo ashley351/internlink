@@ -25,6 +25,9 @@
     .detail-aside>p{color:var(--muted);line-height:1.65}
     .detail-slots{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:16px 0}
     .detail-slots strong{color:var(--green)}
+    .detail-match{display:grid;gap:7px;margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+    .detail-match strong{font-size:20px;color:var(--green)}
+    .detail-match p{margin:0;color:var(--muted);font-size:13px}
     .detail-aside .button{width:100%;margin-top:8px}
     @media(max-width:800px){.detail-layout{grid-template-columns:1fr}.detail-aside{position:static}}
     @media(max-width:520px){.internship-detail-page{padding:23px 0 44px}.detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -77,6 +80,13 @@
         <aside class="card detail-aside">
             <span class="eyebrow">Application</span><h2>Interested in this placement?</h2>
             <p>Review the organisation’s requirements above before applying. Applications require a student account.</p>
+            @if($matchScore !== null)
+                <div class="detail-match">
+                    <span class="eyebrow">Match score</span>
+                    <strong>{{ $matchScore }}%</strong>
+                    <p>{{ $matchScore >= 80 ? 'Strong match for your course and profile.' : ($matchScore >= 50 ? 'Partial match for this opportunity.' : 'Low match based on your course and profile.') }}</p>
+                </div>
+            @endif
             <div class="detail-slots"><span>Remaining positions</span><strong>{{ max(0, $internship->slots_total - $internship->filled_slots) }}</strong></div>
             @if(session('status'))<div class="notice" role="status">{{ session('status') }}</div>@endif
             @if($errors->any())<div class="notice" role="alert">{{ $errors->first() }}</div>@endif

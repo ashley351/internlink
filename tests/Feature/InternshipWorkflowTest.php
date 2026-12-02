@@ -14,6 +14,34 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
+test('internship match scores are high for matching courses and low for unrelated courses', function () {
+    $organisation = User::factory()->create(['role' => User::ROLE_ORGANISATION]);
+    $internship = Internship::create([
+        'organisation_id' => $organisation->id,
+        'title' => 'IT Education Intern',
+        'field' => 'Education',
+        'description' => 'Support IT education and digital learning programmes.',
+        'location' => 'Kampala',
+        'eligible_courses' => ['IT Education'],
+        'slots_total' => 2,
+        'duration_weeks' => 12,
+        'closes_at' => today()->addDays(30),
+        'status' => 'open',
+    ]);
+
+    $matchingStudent = User::factory()->create([
+        'role' => User::ROLE_STUDENT,
+        'course' => 'IT Education',
+    ]);
+    $unrelatedStudent = User::factory()->create([
+        'role' => User::ROLE_STUDENT,
+        'course' => 'Business Administration',
+    ]);
+
+    expect($internship->matchScore($matchingStudent))->toBe(100)
+        ->and($internship->matchScore($unrelatedStudent))->toBe(20);
+});
+
 test('students can request an introductory letter from their assigned supervisor', function () {
     $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
     $supervisor = User::factory()->create(['role' => User::ROLE_SUPERVISOR]);

@@ -144,9 +144,6 @@ class StudentController extends Controller
         $appliedIds = $applications->pluck('internship_id');
         $internships = Internship::query()->open()
             ->where('location', config('internlink.city'))
-            ->where(function ($query) use ($user) {
-                $query->whereNull('eligible_courses')->orWhereJsonContains('eligible_courses', $user->course);
-            })
             ->whereNotIn('id', $appliedIds)
             ->with('organisation')
             ->withCount(['applications as filled_slots' => fn ($query) => $query->whereIn('status', ['offered', 'placed'])])

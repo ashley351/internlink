@@ -71,7 +71,18 @@
                     <div><span>Apply by</span><strong>{{ $internship->closes_at->format('j M Y') }}</strong></div>
                     <div><span>Posted</span><strong>{{ $internship->created_at->format('j M Y') }}</strong></div>
                 </div>
-                <div class="opportunity-card-footer"><span class="opportunity-posted">{{ $internship->eligible_courses ? 'Course-specific listing' : 'Open to eligible students' }}</span><a class="button light small" href="{{ route('internships.show', $internship) }}">View details →</a></div>
+                <div class="opportunity-card-footer">
+                    @auth
+                        @if(auth()->user()->hasRole('student'))
+                            <span class="tag">{{ $internship->matchScore(auth()->user(), auth()->user()->course, auth()->user()->studentProfile?->academic_interests) }}% match</span>
+                        @else
+                            <span class="opportunity-posted">{{ $internship->eligible_courses ? 'Course-specific listing' : 'Open to eligible students' }}</span>
+                        @endif
+                    @else
+                        <span class="opportunity-posted">{{ $internship->eligible_courses ? 'Course-specific listing' : 'Open to eligible students' }}</span>
+                    @endauth
+                    <a class="button light small" href="{{ route('internships.show', $internship) }}">View details →</a>
+                </div>
             </article>
         @empty
             <section class="card opportunity-empty" style="grid-column:1/-1">

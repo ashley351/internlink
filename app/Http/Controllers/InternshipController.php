@@ -110,12 +110,20 @@ class InternshipController extends Controller
 
         $student = Auth::user();
         $applicationLetterPath = $student?->studentProfile?->application_letter_path;
+        $matchScore = $student?->hasRole('student')
+            ? $internship->matchScore(
+                student: $student,
+                course: $student->course,
+                academicInterests: $student->studentProfile?->academic_interests,
+            )
+            : null;
 
         return view('internships.show', [
             'internship' => $internship->load('organisation')->loadCount([
                 'applications as filled_slots' => fn ($query) => $query->whereIn('status', ['offered', 'placed']),
             ]),
             'alreadyApplied' => $student !== null && $internship->applications()->where('student_id', $student->id)->exists(),
+            'matchScore' => $matchScore,
             'applicationLetterAvailable' => filled($applicationLetterPath)
                 && Storage::disk('local')->exists($applicationLetterPath),
         ]);
