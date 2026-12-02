@@ -87,7 +87,7 @@ class AuthController extends Controller
             'phone' => ['required_if:role,student', 'nullable', 'string', 'max:30'],
             'campus' => ['nullable', 'string', 'max:120'],
             'faculty' => ['nullable', 'string', 'max:160'],
-            'year_of_study' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'year_of_study' => ['nullable', 'integer', 'between:1,4'],
             'student_registration_number' => [
                 'nullable',
                 'string',

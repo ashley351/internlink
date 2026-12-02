@@ -15,9 +15,9 @@
     .detail-section:last-child{border-bottom:0;padding-bottom:0}
     .detail-section h2{margin:0 0 10px;font-size:19px}
     .detail-copy{margin:0;color:var(--muted);line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}
-    .detail-contact{display:grid;gap:8px;margin-top:16px;padding:15px;border-radius:12px;background:#f6f9f8}
+    .detail-contact{display:grid;gap:8px;margin-top:16px;padding:15px;border-radius:12px;background:var(--surface-2)}
     .detail-contact a{color:var(--green);font-weight:700;overflow-wrap:anywhere}
-    .detail-application-letter{display:grid;gap:7px;margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8faf9}
+    .detail-application-letter{display:grid;gap:7px;margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
     .detail-application-letter p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
     .detail-application-letter a{color:var(--green);font-weight:700}
     .detail-aside{position:sticky;top:20px}
@@ -101,20 +101,18 @@
                         <a href="{{ route('student.profile.application-letter') }}">Review your saved application letter</a>
                         <a href="{{ route('student.profile') }}">Replace application letter</a>
                     </div>
-                    <form method="POST" action="{{ route('internships.apply', $internship) }}">
+                    <form method="POST" action="{{ route('internships.apply', $internship, false) }}">
                         @csrf
-                        <div class="field"><label for="cover_letter">Introductory letter to {{ $internship->organisation->name }}</label><textarea class="input" id="cover_letter" name="cover_letter" rows="8" minlength="40" maxlength="5000" required>{{ old('cover_letter') }}</textarea><small class="muted">Explain why you are interested in this specific placement.</small>@error('cover_letter')<small style="color:#b42318">{{ $message }}</small>@enderror</div>
+                        <div class="field"><label for="cover_letter">Introductory letter to {{ $internship->organisation->name }}</label><textarea class="input" id="cover_letter" name="cover_letter" rows="8" minlength="40" maxlength="5000" required>{{ old('cover_letter') }}</textarea><small class="muted">Explain why you are interested in this specific placement.</small>@error('cover_letter')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
                         <h3>Academic information</h3>
                         <p class="muted">Enter the academic details you want this organisation to review with your application.</p>
-                        <div class="field"><label for="university">University or institution</label><input class="input" id="university" name="university" value="{{ old('university') }}" maxlength="255" required>@error('university')<small style="color:#b42318">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="campus">Campus</label><input class="input" id="campus" name="campus" value="{{ old('campus') }}" maxlength="120" required>@error('campus')<small style="color:#b42318">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="faculty">Faculty</label><input class="input" id="faculty" name="faculty" value="{{ old('faculty') }}" maxlength="160" required>@error('faculty')<small style="color:#b42318">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="course">Course or programme</label><input class="input" id="course" name="course" value="{{ old('course') }}" maxlength="120" required>@error('course')<small style="color:#b42318">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="year_of_study">Year of study</label><select class="input" id="year_of_study" name="year_of_study" required><option value="">Choose your year</option>@foreach(range(1, 12) as $year)<option value="{{ $year }}" @selected((string) old('year_of_study') === (string) $year)>Year {{ $year }}</option>@endforeach</select>@error('year_of_study')<small style="color:#b42318">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="student_registration_number">Student registration number</label><input class="input" id="student_registration_number" name="student_registration_number" value="{{ old('student_registration_number') }}" maxlength="100" required>@error('student_registration_number')<small style="color:#b42318">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="academic_interests">Academic interests</label><textarea class="input" id="academic_interests" name="academic_interests" rows="4" maxlength="2000" required>{{ old('academic_interests') }}</textarea>@error('academic_interests')<small style="color:#b42318">{{ $message }}</small>@enderror</div>
-                        <button class="button" type="submit">Submit application</button>
-                    </form>
+                        <div class="field"><label for="university">University or institution</label><input class="input" id="university" name="university" value="{{ old('university') }}" maxlength="255" required>@error('university')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
+                        <div class="field"><label for="campus">Campus</label><input class="input" id="campus" name="campus" value="{{ old('campus') }}" maxlength="120" required>@error('campus')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
+                        <div class="field"><label for="faculty">Faculty</label><input class="input" id="faculty" name="faculty" value="{{ old('faculty') }}" maxlength="160" required>@error('faculty')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
+                        <div class="field"><label for="course">Course or programme</label><input class="input" id="course" name="course" value="{{ old('course') }}" maxlength="120" required>@error('course')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
+                        <div class="field"><label for="year_of_study">Year of study</label><select class="input" id="year_of_study" name="year_of_study" required><option value="">Choose your year</option>@foreach(range(1, 4) as $year)<option value="{{ $year }}" @selected((string) old('year_of_study') === (string) $year)>Year {{ $year }}</option>@endforeach</select>@error('year_of_study')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
+                        <div class="field"><label for="student_registration_number">Student registration number</label><input class="input" id="student_registration_number" name="student_registration_number" value="{{ old('student_registration_number') }}" maxlength="100" required>@error('student_registration_number')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
+                        <div class="field"><label for="academic_interests">Academic interests</label><textarea class="input" id="academic_interests" name="academic_interests" rows="4" maxlength="2000" required>{{ old('academic_interests') }}</textarea>@error('academic_interests')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
                 @endif
             @endguest
         </aside>

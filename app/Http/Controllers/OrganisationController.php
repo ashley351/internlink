@@ -103,6 +103,19 @@ class OrganisationController extends Controller
         return back()->with('status', 'Opportunity status updated.');
     }
 
+    public function destroyInternship(Request $request, int $internship): RedirectResponse
+    {
+        $listing = $request->user()->internships()->findOrFail($internship);
+
+        if ($listing->applications()->exists()) {
+            return back()->withErrors(['listing' => 'This opportunity already has applications, so it cannot be deleted. Close it instead.']);
+        }
+
+        $listing->delete();
+
+        return back()->with('status', 'Internship opportunity deleted.');
+    }
+
     private function validatedInternship(Request $request): array
     {
         return $request->validate([
@@ -128,6 +141,7 @@ class OrganisationController extends Controller
             'interview_at' => ['nullable', 'required_if:status,interview', 'date', 'after:now'],
         ]);
         abort_unless($request->user()->internships()->whereKey($application->internship_id)->exists(), 403);
+        abort_if($application->status === 'withdrawn', 422, 'The student withdrew this application.');
 
         if (in_array($data['status'], ['offered', 'placed'], true)) {
             $occupied = $application->internship->applications()

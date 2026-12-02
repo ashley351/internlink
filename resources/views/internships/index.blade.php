@@ -3,7 +3,7 @@
 @push('head')
 <style>
     .opportunity-page{padding:42px 0 64px}
-    .opportunity-hero{position:relative;overflow:hidden;padding:38px clamp(22px,5vw,54px);border:1px solid #dfece7;border-radius:24px;background:radial-gradient(circle at 85% 12%,rgba(230,173,88,.19),transparent 28%),linear-gradient(125deg,#edf7f2,#f8fbf9 68%,#fff9ef)}
+    .opportunity-hero{position:relative;overflow:hidden;padding:38px clamp(22px,5vw,54px);border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at 85% 12%,rgba(230,173,88,.19),transparent 28%),linear-gradient(125deg,var(--hero-a),var(--hero-b) 68%,var(--hero-c))}
     .opportunity-hero h1{max-width:740px;margin:12px 0;font-size:clamp(34px,5vw,52px);line-height:1.1}
     .opportunity-hero p{max-width:680px;margin:0;color:var(--muted);font-size:16px;line-height:1.7}
     .opportunity-search{margin:22px 0 26px;padding:22px}
@@ -45,7 +45,7 @@
     @if(session('status'))<div class="notice" role="status" style="margin-top:16px">{{ session('status') }}</div>@endif
     @if($errors->any())<div class="notice" role="alert" style="margin-top:16px">Please check the search filters and try again.</div>@endif
 
-    <form class="card opportunity-search" method="GET" action="{{ route('internships.index') }}" role="search">
+    <form class="card opportunity-search" method="GET" action="{{ route('internships.index', [], false) }}" role="search">
         <h2>Search and filter opportunities</h2>
         <p>Choose an organisation to find its open Kampala internships. Directory entries appear here even if they have not posted a listing yet.</p>
         <div class="opportunity-filter-grid">

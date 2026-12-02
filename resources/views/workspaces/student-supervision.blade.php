@@ -88,7 +88,7 @@
                     </div>
                     <span class="tag">{{ $assignment ? 'Supervisor linked' : 'Awaiting supervisor' }}</span>
                 </div>
-                <form method="POST" action="{{ route('student.logbooks.store') }}">
+                <form method="POST" action="{{ route('student.logbooks.store', [], false) }}">
                     @csrf
                     <div class="field">
                         <label for="week_number">Week number</label>
@@ -127,7 +127,7 @@
                             <p class="muted">Start the conversation with your supervisor.</p>
                         @endforelse
                     </div>
-                    <form method="POST" action="{{ route('student.messages.store') }}">
+                    <form method="POST" action="{{ route('student.messages.store', [], false) }}">
                         @csrf
                         <div class="field">
                             <label for="body">Send a message</label>
@@ -144,7 +144,7 @@
                 <span class="eyebrow">Request supervision</span>
                 <h2>Arrange a visit</h2>
                 @if($assignment)
-                    <form method="POST" action="{{ route('student.visits.store') }}">
+                    <form method="POST" action="{{ route('student.visits.store', [], false) }}">
                         @csrf
                         <div class="field">
                             <label for="requested_for">Preferred date and time</label>
@@ -172,6 +172,9 @@
                                 <span class="tag">{{ ucfirst($visit->status) }}</span>
                             </div>
                             <p>{{ $visit->location }}@if($visit->notes) · {{ $visit->notes }}@endif</p>
+                            @if($visit->status === 'pending')
+                                <form method="POST" action="{{ route('student.visits.destroy', $visit, false) }}" style="margin-top:8px" onsubmit="return confirm('Cancel this visit request?')">@csrf @method('DELETE')<button class="button light small" type="submit">Cancel request</button></form>
+                            @endif
                         </div>
                     @endforeach
                 </div>

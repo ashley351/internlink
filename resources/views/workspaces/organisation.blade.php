@@ -12,7 +12,7 @@
     .organisation-listing{padding:16px 0;border-bottom:1px solid var(--line)}
     .organisation-listing:last-child{border-bottom:0}
     .listing-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
-    .listing-edit{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8faf9}
+    .listing-edit{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
     .listing-edit[open]{margin-bottom:6px}
     .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
     .profile-grid .full-width{grid-column:1/-1}
@@ -41,7 +41,7 @@
     <div class="organisation-sections">
         <section class="card">
             <span class="eyebrow">Organisation details</span><h2>Update your profile</h2>
-            <form method="POST" action="{{ route('organisation.profile.update') }}">
+            <form method="POST" action="{{ route('organisation.profile.update', [], false) }}">
                 @csrf @method('PATCH')
                 <div class="profile-grid">
                     <div class="field"><label for="profile-name">Organisation name</label><input class="input" id="profile-name" name="name" value="{{ old('name', $user->name) }}" required maxlength="120"></div>
@@ -56,7 +56,7 @@
 
         <section class="card">
             <span class="eyebrow">Publish an opportunity</span><h2>Create internship</h2>
-            <form method="POST" action="{{ route('organisation.internships.store') }}">
+            <form method="POST" action="{{ route('organisation.internships.store', [], false) }}">
                 @csrf
                 <div class="field"><label for="title">Role title</label><input class="input" id="title" name="title" required maxlength="180" value="{{ old('title') }}"></div>
                 <div class="field"><label for="field">Career field</label><input class="input" id="field" name="field" required maxlength="100" value="{{ old('field') }}" placeholder="e.g. Information Technology"></div>
@@ -84,12 +84,13 @@
                     <div class="row"><div><h3>{{ $internship->title }}</h3><p>{{ $internship->field }} · {{ $internship->location }} · {{ $internship->duration_weeks }} weeks</p></div><span class="tag {{ $internship->status === 'closed' ? 'warn' : '' }}">{{ ucfirst($internship->status) }}</span></div>
                     <div class="row" style="margin-top:10px"><span class="slots">{{ max(0, $internship->slots_total - $internship->placed_count) }} of {{ $internship->slots_total }} positions left</span><span class="muted">{{ $internship->applications->count() }} applications · deadline {{ $internship->closes_at->format('j M Y') }}</span></div>
                     <div class="listing-actions">
-                        <form method="POST" action="{{ route('organisation.internships.status', $internship) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ $internship->status === 'open' ? 'closed' : 'open' }}"><button class="button light small" type="submit">{{ $internship->status === 'open' ? 'Deactivate / close' : 'Activate' }}</button></form>
+                        <form method="POST" action="{{ route('organisation.internships.status', $internship, false) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ $internship->status === 'open' ? 'closed' : 'open' }}"><button class="button light small" type="submit">{{ $internship->status === 'open' ? 'Deactivate / close' : 'Activate' }}</button></form>
                         <a class="button light small" href="{{ route('internships.show', $internship) }}">View public listing</a>
+                        @if($internship->applications->isEmpty())<form method="POST" action="{{ route('organisation.internships.destroy', $internship, false) }}" onsubmit="return confirm('Delete this opportunity? This cannot be undone.')">@csrf @method('DELETE')<button class="button outline-danger small" type="submit">Delete</button></form>@endif
                     </div>
                     <details class="listing-edit">
                         <summary style="cursor:pointer;color:var(--green);font-weight:700">Edit opportunity details</summary>
-                        <form method="POST" action="{{ route('organisation.internships.update', $internship) }}" style="margin-top:12px">
+                        <form method="POST" action="{{ route('organisation.internships.update', $internship, false) }}" style="margin-top:12px">
                             @csrf @method('PATCH')
                             <div class="field"><label for="title-{{ $internship->id }}">Role title</label><input class="input" id="title-{{ $internship->id }}" name="title" value="{{ $internship->title }}" required maxlength="180"></div>
                             <div class="field"><label for="field-{{ $internship->id }}">Career field</label><input class="input" id="field-{{ $internship->id }}" name="field" value="{{ $internship->field }}" required maxlength="100"></div>
@@ -134,7 +135,7 @@
                     </td>
                     <td>{{ $application->internship->title }}</td>
                     <td>{{ ucfirst($application->status) }}@if($application->interview_at)<br>{{ $application->interview_at->format('j M, g:i a') }}@endif</td>
-                    <td><form method="POST" action="{{ route('organisation.applications.update', $application) }}">@csrf @method('PATCH')<select class="input" name="status" required><option value="shortlisted">Shortlist</option><option value="interview">Interview</option><option value="offered">Offer</option><option value="placed">Placed</option><option value="rejected">Reject</option></select><input class="input" name="interview_at" type="datetime-local" style="margin-top:5px" aria-label="Interview date and time"><button class="button small" style="margin-top:5px">Update</button></form></td>
+                    <td><form method="POST" action="{{ route('organisation.applications.update', $application, false) }}">@csrf @method('PATCH')<select class="input" name="status" required><option value="shortlisted">Shortlist</option><option value="interview">Interview</option><option value="offered">Offer</option><option value="placed">Placed</option><option value="rejected">Reject</option></select><input class="input" name="interview_at" type="datetime-local" style="margin-top:5px" aria-label="Interview date and time"><button class="button small" style="margin-top:5px">Update</button></form></td>
                 </tr>
             @empty
                 <tr><td colspan="5">No applications received yet.</td></tr>

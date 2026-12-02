@@ -131,7 +131,7 @@ class InternshipController extends Controller
             'campus' => ['required', 'string', 'max:120'],
             'faculty' => ['required', 'string', 'max:160'],
             'course' => ['required', 'string', 'max:120'],
-            'year_of_study' => ['required', 'integer', 'min:1', 'max:12'],
+            'year_of_study' => ['required', 'integer', 'between:1,4'],
             'student_registration_number' => ['required', 'string', 'max:100'],
             'academic_interests' => ['required', 'string', 'max:2000'],
         ]);
