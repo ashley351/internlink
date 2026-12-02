@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\VisitRequest;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -79,6 +80,11 @@ test('kampala placement moves through application, supervision and logbook revie
     ]);
     Storage::disk('local')->put('student-application-letters/letter.pdf', 'application letter');
     $student->studentProfile()->create([
+        'campus' => 'Main Campus',
+        'faculty' => 'Computing and Informatics',
+        'year_of_study' => 3,
+        'student_registration_number' => '24/U/1234',
+        'academic_interests' => 'Software engineering and accessible technology.',
         'application_letter_path' => 'student-application-letters/letter.pdf',
     ]);
     $supervisor = User::factory()->create(['role' => User::ROLE_SUPERVISOR]);
@@ -110,14 +116,7 @@ test('kampala placement moves through application, supervision and logbook revie
     $this->actingAs($student)->get(route('internships.index'))
         ->assertOk()->assertSee('Software Engineering Intern');
     $this->actingAs($student)->post(route('internships.apply', $internship), [
-        'cover_letter' => str_repeat('I am a motivated computer science student with relevant project experience. ', 2),
-        'university' => 'Makerere University',
-        'campus' => 'Main Campus',
-        'faculty' => 'Computing and Informatics',
-        'course' => 'Computer Science',
-        'year_of_study' => 3,
-        'student_registration_number' => '24/U/1234',
-        'academic_interests' => 'Software engineering and accessible technology.',
+        'introductory_letter' => UploadedFile::fake()->create('introductory-letter.pdf', 100, 'application/pdf'),
     ])->assertRedirect(route('dashboard'));
 
     $application = InternshipApplication::firstOrFail();
@@ -128,6 +127,7 @@ test('kampala placement moves through application, supervision and logbook revie
         ->and($application->course)->toBe('Computer Science')
         ->and($application->year_of_study)->toBe(3)
         ->and($application->student_registration_number)->toBe('24/U/1234')
+        ->and($application->academic_interests)->toBe('Software engineering and accessible technology.')
         ->and(Storage::disk('local')->exists($application->application_letter_path))->toBeTrue();
     Storage::disk('local')->delete('student-application-letters/letter.pdf');
     expect(Storage::disk('local')->exists($application->application_letter_path))->toBeTrue();
@@ -602,30 +602,35 @@ test('students can access or manage their application letter for an organisation
 
     $this->actingAs($student)->get(route('internships.show', $internship))
         ->assertOk()
-        ->assertSee('Application letter for Northstar Digital')
-        ->assertSee('Review your saved application letter')
+        ->assertSee('Saved introductory letter available')
+        ->assertSee('Review saved letter')
         ->assertSee(route('student.profile.application-letter'), false)
         ->assertSee('Introductory letter to Northstar Digital')
-        ->assertSee('University or institution')
-        ->assertSee('Academic interests');
+        ->assertSee('Your academic details from your student profile will be included automatically.');
+
+    $this->actingAs($student)
+        ->post(route('internships.apply', $internship), [])
+        ->assertRedirect(route('dashboard'));
+    $application = InternshipApplication::query()->firstOrFail();
+    expect($application->application_letter_path)->not->toBe('student-application-letters/northstar.pdf');
+    Storage::disk('local')->assertExists($application->application_letter_path);
+    Storage::disk('local')->delete('student-application-letters/northstar.pdf');
+    Storage::disk('local')->assertExists($application->application_letter_path);
 
     $this->actingAs(User::factory()->create(['role' => User::ROLE_STUDENT]))
         ->get(route('internships.show', $internship))
         ->assertOk()
-        ->assertSee('Manage student profile')
-        ->assertSee(route('student.profile'), false)
-        ->assertDontSee('name="cover_letter"', false);
+        ->assertSee('type="file"', false)
+        ->assertSee('Apply for this internship')
+        ->assertDontSee('name="university"', false)
+        ->assertDontSee('name="course"', false);
 });
 
-test('internship applications require academic information on each submission', function () {
+test('internship applications require an introductory letter without repeating profile information', function () {
     Storage::fake('local');
 
     $organisation = User::factory()->create(['role' => User::ROLE_ORGANISATION]);
     $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
-    Storage::disk('local')->put('student-application-letters/letter.pdf', 'application letter');
-    $student->studentProfile()->create([
-        'application_letter_path' => 'student-application-letters/letter.pdf',
-    ]);
     $internship = Internship::create([
         'organisation_id' => $organisation->id,
         'title' => 'Data Intern',
@@ -639,20 +644,20 @@ test('internship applications require academic information on each submission', 
     ]);
 
     $this->actingAs($student)
+        ->get(route('internships.show', $internship))
+        ->assertOk()
+        ->assertSee('Apply now')
+        ->assertSee('Apply for this internship')
+        ->assertSee('type="file"', false)
+        ->assertDontSee('name="university"', false)
+        ->assertDontSee('name="course"', false)
+        ->assertSee('Your academic details from your student profile will be included automatically.');
+
+    $this->actingAs($student)
         ->from(route('internships.show', $internship))
-        ->post(route('internships.apply', $internship), [
-            'cover_letter' => str_repeat('I am interested in this placement and have relevant experience. ', 2),
-        ])
+        ->post(route('internships.apply', $internship), [])
         ->assertRedirect(route('internships.show', $internship))
-        ->assertSessionHasErrors([
-            'university',
-            'campus',
-            'faculty',
-            'course',
-            'year_of_study',
-            'student_registration_number',
-            'academic_interests',
-        ]);
+        ->assertSessionHasErrors(['introductory_letter']);
 
     expect(InternshipApplication::query()->count())->toBe(0);
 });

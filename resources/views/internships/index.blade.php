@@ -81,7 +81,7 @@
                     @else
                         <span class="opportunity-posted">{{ $internship->eligible_courses ? 'Course-specific listing' : 'Open to eligible students' }}</span>
                     @endauth
-                    <a class="button light small" href="{{ route('internships.show', $internship) }}">View details →</a>
+                    <a class="button light small" href="{{ route('internships.show', $internship) }}">View &amp; apply →</a>
                 </div>
             </article>
         @empty

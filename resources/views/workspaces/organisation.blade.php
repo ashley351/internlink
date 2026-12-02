@@ -121,8 +121,13 @@
             @forelse($applications as $application)
                 <tr>
                     <td>{{ $application->student->name }}
-                        <details><summary style="color:var(--green);cursor:pointer">Read introductory letter</summary><p>{{ $application->cover_letter }}</p></details>
-                        @if($application->application_letter_path)<a href="{{ route('organisation.applications.application-letter', $application) }}">Download application letter</a>@endif
+                        <details><summary style="color:var(--green);cursor:pointer">View introductory letter</summary>
+                            @if($application->application_letter_path)
+                                <a href="{{ route('organisation.applications.application-letter', $application) }}">Download introductory letter</a>
+                            @else
+                                <p>{{ $application->cover_letter }}</p>
+                            @endif
+                        </details>
                     </td>
                     <td>{{ $application->university }}<br>{{ $application->course }}
                         <details><summary style="color:var(--green);cursor:pointer">Academic details</summary>

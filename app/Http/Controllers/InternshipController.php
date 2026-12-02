@@ -110,6 +110,8 @@ class InternshipController extends Controller
 
         $student = Auth::user();
         $applicationLetterPath = $student?->studentProfile?->application_letter_path;
+        $applicationLetterAvailable = filled($applicationLetterPath)
+            && Storage::disk('local')->exists($applicationLetterPath);
         $matchScore = $student?->hasRole('student')
             ? $internship->matchScore(
                 student: $student,
@@ -124,8 +126,7 @@ class InternshipController extends Controller
             ]),
             'alreadyApplied' => $student !== null && $internship->applications()->where('student_id', $student->id)->exists(),
             'matchScore' => $matchScore,
-            'applicationLetterAvailable' => filled($applicationLetterPath)
-                && Storage::disk('local')->exists($applicationLetterPath),
+            'applicationLetterAvailable' => $applicationLetterAvailable,
         ]);
     }
 
@@ -133,30 +134,27 @@ class InternshipController extends Controller
     {
         abort_unless($request->user()->hasRole('student'), 403);
 
+        $student = $request->user();
+        $profile = $student->studentProfile;
+        $profileLetterPath = $profile?->application_letter_path;
+        $hasProfileLetter = filled($profileLetterPath)
+            && Storage::disk('local')->exists($profileLetterPath);
         $validated = $request->validate([
-            'cover_letter' => ['required', 'string', 'min:40', 'max:5000'],
-            'university' => ['required', 'string', 'max:255'],
-            'campus' => ['required', 'string', 'max:120'],
-            'faculty' => ['required', 'string', 'max:160'],
-            'course' => ['required', 'string', 'max:120'],
-            'year_of_study' => ['required', 'integer', 'between:1,4'],
-            'student_registration_number' => ['required', 'string', 'max:100'],
-            'academic_interests' => ['required', 'string', 'max:2000'],
+            'introductory_letter' => [
+                $hasProfileLetter ? 'nullable' : 'required',
+                'file',
+                'mimes:pdf,doc,docx,odt',
+                'max:5120',
+            ],
         ]);
+        $uploadedLetter = $request->file('introductory_letter');
 
-        $profileLetterPath = $request->user()->studentProfile?->application_letter_path;
-        abort_unless(
-            filled($profileLetterPath) && Storage::disk('local')->exists($profileLetterPath),
-            422,
-            'Please upload an application letter in your student profile before applying.',
-        );
-
-        abort_if($request->user()->internshipApplications()->whereNotIn('status', ['rejected', 'withdrawn'])->count() >= 6, 422, 'You have reached the six-application limit.');
+        abort_if($student->internshipApplications()->whereNotIn('status', ['rejected', 'withdrawn'])->count() >= 6, 422, 'You have reached the six-application limit.');
 
         $applicationLetterPath = null;
 
         try {
-            $application = DB::transaction(function () use ($request, $internship, $validated, $profileLetterPath, &$applicationLetterPath): InternshipApplication {
+            $application = DB::transaction(function () use ($request, $internship, $student, $profile, $profileLetterPath, $uploadedLetter, &$applicationLetterPath): InternshipApplication {
                 $lockedInternship = Internship::query()->lockForUpdate()->findOrFail($internship->id);
                 abort_unless($lockedInternship->status === 'open'
                     && $lockedInternship->location === config('internlink.city')
@@ -169,21 +167,29 @@ class InternshipController extends Controller
 
                 $application = InternshipApplication::create([
                     'internship_id' => $lockedInternship->id,
-                    'student_id' => $request->user()->id,
-                    'cover_letter' => $validated['cover_letter'],
-                    'university' => $validated['university'],
-                    'campus' => $validated['campus'],
-                    'faculty' => $validated['faculty'],
-                    'course' => $validated['course'],
-                    'year_of_study' => $validated['year_of_study'],
-                    'student_registration_number' => $validated['student_registration_number'],
-                    'academic_interests' => $validated['academic_interests'],
+                    'student_id' => $student->id,
+                    'cover_letter' => 'Introductory letter submitted as an attachment.',
+                    'university' => $student->university,
+                    'campus' => $profile?->campus,
+                    'faculty' => $profile?->faculty,
+                    'course' => $student->course,
+                    'year_of_study' => $profile?->year_of_study,
+                    'student_registration_number' => $profile?->student_registration_number,
+                    'academic_interests' => $profile?->academic_interests,
                 ]);
 
-                $extension = strtolower(pathinfo($profileLetterPath, PATHINFO_EXTENSION));
-                $applicationLetterPath = 'internship-application-letters/'.$application->id.'/application-letter'.($extension !== '' ? '.'.$extension : '');
+                $extension = strtolower($uploadedLetter?->extension() ?? pathinfo((string) $profileLetterPath, PATHINFO_EXTENSION));
+                $applicationLetterPath = 'internship-application-letters/'.$application->id.'/introductory-letter'.($extension !== '' ? '.'.$extension : '');
 
-                if (! Storage::disk('local')->copy($profileLetterPath, $applicationLetterPath)) {
+                $letterSaved = $uploadedLetter !== null
+                    ? $uploadedLetter->storeAs(
+                        dirname($applicationLetterPath),
+                        basename($applicationLetterPath),
+                        'local',
+                    ) !== false
+                    : Storage::disk('local')->copy($profileLetterPath, $applicationLetterPath);
+
+                if (! $letterSaved) {
                     throw new RuntimeException('The application letter could not be saved with the internship application.');
                 }
 

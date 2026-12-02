@@ -41,6 +41,7 @@
             <span class="tag">{{ $internship->field }}</span>
             <h1 class="detail-title">{{ $internship->title }}</h1>
             <p class="detail-company">{{ $internship->organisation->name }}</p>
+            <a class="button" href="#application-form" style="margin-top:16px">Apply now</a>
             <div class="detail-facts">
                 <div class="detail-fact"><span>Location</span><strong>{{ $internship->location }}</strong></div>
                 <div class="detail-fact"><span>Duration</span><strong>{{ $internship->duration_weeks }} weeks</strong></div>
@@ -77,7 +78,7 @@
             </section>
         </article>
 
-        <aside class="card detail-aside">
+        <aside class="card detail-aside" id="application-form">
             <span class="eyebrow">Application</span><h2>Interested in this placement?</h2>
             <p>Review the organisation’s requirements above before applying. Applications require a student account.</p>
             @if($matchScore !== null)
@@ -101,28 +102,26 @@
                     <p class="notice">You have already applied to this internship.</p>
                 @elseif($internship->slots_total - $internship->filled_slots < 1)
                     <p class="notice">This internship has filled all its positions.</p>
-                @elseif(! $applicationLetterAvailable)
-                    <p class="notice">Add your application letter to your student profile before applying.</p>
-                    <a class="button" href="{{ route('student.profile') }}">Manage student profile</a>
                 @else
-                    <div class="detail-application-letter">
-                        <strong>Application letter for {{ $internship->organisation->name }}</strong>
-                        <p>Your saved letter will be included with this application. Review it before submitting.</p>
-                        <a href="{{ route('student.profile.application-letter') }}">Review your saved application letter</a>
-                        <a href="{{ route('student.profile') }}">Replace application letter</a>
-                    </div>
-                    <form method="POST" action="{{ route('internships.apply', $internship, false) }}">
+                    @if($applicationLetterAvailable)
+                        <div class="detail-application-letter">
+                            <strong>Saved introductory letter available</strong>
+                            <p>We’ll attach your saved letter unless you choose a different file below.</p>
+                            <a href="{{ route('student.profile.application-letter') }}">Review saved letter</a>
+                            <a href="{{ route('student.profile') }}">Update student profile</a>
+                        </div>
+                    @endif
+                    <p class="muted">Your academic details from your student profile will be included automatically.</p>
+                    <form method="POST" action="{{ route('internships.apply', $internship, false) }}" enctype="multipart/form-data">
                         @csrf
-                        <div class="field"><label for="cover_letter">Introductory letter to {{ $internship->organisation->name }}</label><textarea class="input" id="cover_letter" name="cover_letter" rows="8" minlength="40" maxlength="5000" required>{{ old('cover_letter') }}</textarea><small class="muted">Explain why you are interested in this specific placement.</small>@error('cover_letter')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
-                        <h3>Academic information</h3>
-                        <p class="muted">Enter the academic details you want this organisation to review with your application.</p>
-                        <div class="field"><label for="university">University or institution</label><input class="input" id="university" name="university" value="{{ old('university') }}" maxlength="255" required>@error('university')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="campus">Campus</label><input class="input" id="campus" name="campus" value="{{ old('campus') }}" maxlength="120" required>@error('campus')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="faculty">Faculty</label><input class="input" id="faculty" name="faculty" value="{{ old('faculty') }}" maxlength="160" required>@error('faculty')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="course">Course or programme</label><input class="input" id="course" name="course" value="{{ old('course') }}" maxlength="120" required>@error('course')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="year_of_study">Year of study</label><select class="input" id="year_of_study" name="year_of_study" required><option value="">Choose your year</option>@foreach(range(1, 4) as $year)<option value="{{ $year }}" @selected((string) old('year_of_study') === (string) $year)>Year {{ $year }}</option>@endforeach</select>@error('year_of_study')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="student_registration_number">Student registration number</label><input class="input" id="student_registration_number" name="student_registration_number" value="{{ old('student_registration_number') }}" maxlength="100" required>@error('student_registration_number')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
-                        <div class="field"><label for="academic_interests">Academic interests</label><textarea class="input" id="academic_interests" name="academic_interests" rows="4" maxlength="2000" required>{{ old('academic_interests') }}</textarea>@error('academic_interests')<small style="color:var(--danger)">{{ $message }}</small>@enderror</div>
+                        <div class="field">
+                            <label for="introductory_letter">Introductory letter to {{ $internship->organisation->name }}</label>
+                            <input class="input" id="introductory_letter" name="introductory_letter" type="file" accept=".pdf,.doc,.docx,.odt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text" @required(! $applicationLetterAvailable)>
+                            <small class="muted">PDF, DOC, DOCX or ODT; maximum 5 MB. Choose a file to use instead of your saved profile letter.</small>
+                            @error('introductory_letter')<small style="color:var(--danger)">{{ $message }}</small>@enderror
+                        </div>
+                        <button class="button" type="submit">Apply for this internship</button>
+                    </form>
                 @endif
             @endguest
         </aside>
